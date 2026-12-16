@@ -1,0 +1,44 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Weather — <%= locationName %></title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <main class="page">
+    <h1 class="location"><%= locationName %></h1>
+
+    <% if (current) { %>
+    <section class="hero" aria-label="Current Conditions">
+      <div class="hero-temp"><%= current.temperatureF %>&deg;F</div>
+      <div class="hero-conditions">
+        <img class="icon" src="<%= iconUrl(current.weatherCode) %>" alt="<%= describeCondition(current.weatherCode) %>" width="64" height="64" />
+        <span class="conditions-label">Conditions</span>
+      </div>
+    </section>
+    <% } %>
+
+    <% if (fetchedAtLabel) { %>
+    <p class="fetched-at">Fetched <%= fetchedAtLabel %></p>
+    <% } %>
+
+    <section class="forecast" aria-label="Forecast">
+      <h2>Forecast</h2>
+      <ul class="forecast-rows">
+        <% days.forEach((day) => { %>
+        <li class="forecast-row" id="day-<%= day.date %>">
+          <span class="day-date"><%= day.date %></span>
+          <img class="icon" src="<%= iconUrl(day.weatherCode) %>" alt="<%= describeCondition(day.weatherCode) %> for <%= day.date %>" width="40" height="40" />
+          <span class="day-high"><%= day.maxF %>&deg;F</span>
+          <span class="day-low"><%= day.minF %>&deg;F</span>
+          <span class="day-precip"><%= day.precipitationProbability %>%</span>
+        </li>
+        <% }) %>
+      </ul>
+    </section>
+  </main>
+</body>
+</html>

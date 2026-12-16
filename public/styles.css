@@ -1,0 +1,10 @@
+/* Minimal baseline styling; polished Tailwind design is a later issue. */
+body { font-family: system-ui, sans-serif; margin: 0; background: #f8fafc; color: #0f172a; }
+.page { max-width: 640px; margin: 0 auto; padding: 1rem; }
+.hero { display: flex; align-items: center; gap: 1rem; padding: 1rem; background: #e0f2fe; border-radius: 0.5rem; }
+.hero-temp { font-size: 2.5rem; font-weight: 700; }
+.icon { display: block; }
+.forecast-rows { list-style: none; padding: 0; }
+.forecast-row { display: flex; gap: 0.75rem; align-items: center; padding: 0.5rem 0; border-bottom: 1px solid #e2e8f0; }
+.fetched-at { color: #64748b; font-size: 0.875rem; }
+.error-card { padding: 1.5rem; background: #fee2e2; border-radius: 0.5rem; }

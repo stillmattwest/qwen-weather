@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="Fog">
+  <title>Fog</title>
+  <path d="M12 28a10 10 0 0 1 19-3.5A9 9 0 0 1 42 29a8 8 0 0 1-8 8H18a8 8 0 0 1-6-9z" fill="#cbd5e1" stroke="#94a3b8" stroke-width="1.5"/>
+  <g stroke="#94a3b8" stroke-width="3" stroke-linecap="round">
+    <line x1="8" y1="41" x2="40" y2="41"/>
+    <line x1="14" y1="46" x2="34" y2="46"/>
+  </g>
+</svg>
