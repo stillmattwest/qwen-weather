@@ -6,6 +6,7 @@
 
 const CHART_WIDTH = 600;
 const PADDING = 40; // keep edge labels inside the viewBox
+const TOP_OFFSET = 14; // space above the line so tooltips aren't clipped
 const TEMPERATURE_CHART_HEIGHT = 60;
 const PRECIPITATION_CHART_HEIGHT = 30;
 
@@ -34,7 +35,7 @@ export function temperatureSparkline(day) {
   const max = Math.max(...temps);
   const span = max - min || 1;
   const yFor = (t) =>
-    TEMPERATURE_CHART_HEIGHT - ((t - min) / span) * (TEMPERATURE_CHART_HEIGHT - 10) - 5;
+    TOP_OFFSET + TEMPERATURE_CHART_HEIGHT - ((t - min) / span) * (TEMPERATURE_CHART_HEIGHT - 10) - 5;
 
   const coords = [];
   const circles = [];
@@ -59,13 +60,13 @@ export function temperatureSparkline(day) {
   const labels = [];
   for (let hour = 0; hour <= 21; hour += 3) {
     labels.push(
-      `<text x="${xFor(hour).toFixed(1)}" y="76" text-anchor="middle" font-size="10" fill="#64748b">${hourLabel(hour)}</text>`
+      `<text x="${xFor(hour).toFixed(1)}" y="${76 + TOP_OFFSET}" text-anchor="middle" font-size="10" fill="#64748b">${hourLabel(hour)}</text>`
     );
   }
 
   const ariaLabel = `Hourly temperatures for ${day.date}: ${min}\u00b0F to ${max}\u00b0F`;
 
-  return `<svg class="hourly-chart" viewBox="0 0 ${CHART_WIDTH} 84" role="img" aria-label="${ariaLabel}">
+  return `<svg class="hourly-chart" viewBox="0 0 ${CHART_WIDTH} ${84 + TOP_OFFSET}" role="img" aria-label="${ariaLabel}">
 <polyline points="${coords.join(" ")}" fill="none" stroke="#0369a1" stroke-width="2"/>
 ${circles.join(" ")}
 ${labels.join("\n")}

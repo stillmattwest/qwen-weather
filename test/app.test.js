@@ -257,6 +257,11 @@ test("Day Detail: hovering a temperature point shows a tooltip with the actual t
     // delayed native <title> tooltip.
     assert.doesNotMatch(html, /<circle[^>]*><title>/);
     assert.match(html, /hour-tip/);
+    // The graph is shifted down so the tooltip above the hottest point is
+    // not cut off by the top of the chart.
+    const tip = html.match(/<text class="hour-tip" x="[\d.]+" y="([\d.]+)"[^>]*>57°F<\/text>/);
+    assert.ok(tip, "hottest point should have a tooltip");
+    assert.ok(Number(tip[1]) > 0, `tooltip above the hottest point must fit inside the chart (y=${tip[1]})`);
   } finally {
     server.close();
   }
