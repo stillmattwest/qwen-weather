@@ -22,6 +22,18 @@
       </div>
       <a class="current-link" href="/">Current Conditions</a>
     </section>
+    <% if (dayDetail) { %>
+    <section class="day-detail shadow-lg shadow-sky-900/10" aria-label="Day Detail">
+      <div class="day-detail-charts">
+        <% if (dayDetail.temperatureChart) { %><%- dayDetail.temperatureChart %><% } %>
+        <% if (dayDetail.precipitationChart) { %><%- dayDetail.precipitationChart %><% } %>
+      </div>
+      <dl class="day-detail-sun">
+        <div><dt>Sunrise</dt><dd><%= selectedDay.sunrise %></dd></div>
+        <div><dt>Sunset</dt><dd><%= selectedDay.sunset %></dd></div>
+      </dl>
+    </section>
+    <% } %>
     <% } else if (current) { %>
     <section class="hero shadow-lg shadow-sky-900/10" aria-label="Current Conditions">
       <div class="hero-temp"><%= current.temperatureF %>&deg;F</div>

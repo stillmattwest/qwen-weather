@@ -5,6 +5,7 @@ import { HOST, PORT } from "./config.js";
 import { createOpenMeteoClient } from "./open-meteo.js";
 import { createWeatherCache } from "./cache.js";
 import { iconUrl, describeCondition } from "./conditions.js";
+import { temperatureSparkline, precipitationBars } from "./charts.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -27,11 +28,18 @@ export function createApp({ transport, now } = {}) {
     // falls back to the default hero (no day selected).
     const selectedDay =
       days.find((day) => day.date === req.query.day) ?? null;
+    const dayDetail = selectedDay
+      ? {
+          temperatureChart: temperatureSparkline(selectedDay),
+          precipitationChart: precipitationBars(selectedDay),
+        }
+      : null;
     res.render("index", {
       locationName: "Atascadero, CA",
       current: result.data?.current ?? null,
       days,
       selectedDay,
+      dayDetail,
       fetchedAtLabel: formatFetchedAt(result.data ? result.fetchedAt : null),
       cachedFromLabel:
         result.status === "stale" && result.data
