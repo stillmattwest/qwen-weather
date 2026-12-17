@@ -182,13 +182,23 @@
   height: auto;
 }
 
-/* Hover feedback for the temperature sparkline's points: the native <title>
- * tooltip shows the temperature; the halo makes the hovered point obvious. */
-.hourly-chart circle {
+/* Hover feedback for the temperature sparkline's points. The tooltip is a
+ * CSS-driven <text> label revealed instantly on hover — native SVG <title>
+ * tooltips are delayed by the browser (~1s), which feels sluggish. */
+.hour-point {
   cursor: pointer;
 }
 
-.hourly-chart circle:hover {
+.hour-tip {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.hour-point:hover .hour-tip {
+  opacity: 1;
+}
+
+.hour-point:hover .hour-dot {
   stroke: var(--color-slate-ink);
   stroke-width: 4;
 }

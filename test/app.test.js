@@ -249,11 +249,14 @@ test("Day Detail: hovering a temperature point shows a tooltip with the actual t
   try {
     const res = await fetch(`${base}/?day=2026-12-18`);
     const html = await res.text();
-    // Every point carries an SVG <title> (native hover tooltip), e.g. 50°F.
+    // Every point carries a CSS-revealed tooltip label, e.g. 50°F.
     // The sample's hourly temps for 2026-12-18 cycle 10..14°C → 50..57°F.
-    assert.match(html, /<circle[^>]*><title>50°F<\/title><\/circle>/);
-    assert.match(html, /<circle[^>]*><title>57°F<\/title><\/circle>/);
-    assert.doesNotMatch(html, /<circle[^>]*\/>\s*<title/);
+    assert.match(html, /<text class="hour-tip"[^>]*>50°F<\/text>/);
+    assert.match(html, /<text class="hour-tip"[^>]*>57°F<\/text>/);
+    // The tooltip is revealed instantly via CSS :hover — not the browser's
+    // delayed native <title> tooltip.
+    assert.doesNotMatch(html, /<circle[^>]*><title>/);
+    assert.match(html, /hour-tip/);
   } finally {
     server.close();
   }

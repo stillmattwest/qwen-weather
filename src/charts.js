@@ -40,11 +40,18 @@ export function temperatureSparkline(day) {
   const circles = [];
   points.forEach((p, i) => {
     if (p.temperatureF === null) return; // skip missing hours
-    coords.push(`${xFor(i).toFixed(1)},${yFor(p.temperatureF).toFixed(1)}`);
-    // <title> gives the native hover tooltip (e.g. "65°F") and an accessible
-    // name for the point.
+    const cx = xFor(i).toFixed(1);
+    const cy = yFor(p.temperatureF).toFixed(1);
+    coords.push(`${cx},${cy}`);
+    // The visible dot keeps its <title> for screen readers; the tooltip the
+    // user sees on hover is the <text> label, shown instantly via CSS :hover
+    // (native <title> tooltips are delayed by the browser).
     circles.push(
-      `<circle cx="${xFor(i).toFixed(1)}" cy="${yFor(p.temperatureF).toFixed(1)}" r="2.5" fill="#0369a1"><title>${p.temperatureF}\u00b0F</title></circle>`
+      `<g class="hour-point">` +
+      `<circle cx="${cx}" cy="${cy}" r="7" fill="transparent"/>` + // generous invisible hit target
+      `<circle class="hour-dot" cx="${cx}" cy="${cy}" r="2.5" fill="#0369a1"/>` +
+      `<text class="hour-tip" x="${cx}" y="${(Number(cy) - 9).toFixed(1)}" text-anchor="middle" font-size="11" fill="#0f172a">${p.temperatureF}\u00b0F</text>` +
+      `</g>`
     );
   });
 

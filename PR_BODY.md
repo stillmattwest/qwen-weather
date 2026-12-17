@@ -9,7 +9,7 @@ src/open-meteo.js    normalize(): group hourly arrays by local date,
                     °C→°F once, formatLocalTime() → "7:05 AM" / "4:52 PM"
 src/charts.js        temperatureSparkline()  SVG polyline + circles, hour labels,
                     role="img" + aria-label "Hourly temperatures for <date>: min°F to max°F",
-                    per-point <title> for the native hover tooltip (e.g. "65°F")
+                    per-point CSS tooltip (e.g. "65°F"), instant on hover
                     precipitationBars()      SVG rects sharing the same hour axis
 views/index.ejs      Day Detail section below the Selected Day hero
 src/tailwind.css     day-detail, hourly-chart, day-detail-sun utilities
@@ -33,7 +33,11 @@ Out of scope (agreed in design): hourly icons, `is_day` shading, apparent temper
 ```html
 <svg class="hourly-chart" viewBox="0 0 600 84" role="img"
      aria-label="Hourly temperatures for 2026-12-18: 50°F to 57°F">
-  <circle cx="…" cy="…" r="2.5" fill="#0369a1"><title>50°F</title></circle>
+  <g class="hour-point">
+    <circle cx="…" cy="…" r="7" fill="transparent"/> <!-- hit target -->
+    <circle class="hour-dot" cx="…" cy="…" r="2.5" fill="#0369a1"/>
+    <text class="hour-tip" …>50°F</text>
+  </g>
   …</svg>
 <svg class="hourly-chart" viewBox="0 0 600 30" role="img"
      aria-label="Hourly precipitation probability for 2026-12-18">…<rect …/>…</svg>
@@ -52,7 +56,7 @@ All 16 HTTP-seam tests pass, including six new Day Detail checks:
 ℹ tests 16  pass 16  fail 0
 ```
 
-Hovering a point shows its temperature as a tooltip (native SVG `<title>`), e.g. `65°F`; a hover halo makes the hovered point obvious.
+Hovering a point shows its temperature instantly via CSS `:hover` (e.g. `65°F`); the browser's delayed native `<title>` tooltip is not used, and a generous invisible hit target makes points easy to hover. A hover halo makes the hovered point obvious.
 
 Live check against Open-Meteo (real upstream, one cached fetch):
 
