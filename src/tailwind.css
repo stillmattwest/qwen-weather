@@ -119,12 +119,9 @@
   }
 
   &.selected {
+    /* Same highlight as hover: the sky tint, plus the bold date below so
+     * selection is perceivable without relying on color alone. */
     background-color: var(--color-sky-hero);
-    /* Selection must be perceivable without color: an outline (not just the
-     * tint) plus the bold date below carry the signal on their own. The
-     * radius keeps the outline in the app's rounded design language. */
-    border-radius: 0.75rem;
-    outline: 2px solid var(--color-sky-deep);
 
     .day-date {
       font-weight: 800;

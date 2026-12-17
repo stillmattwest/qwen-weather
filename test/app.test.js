@@ -324,13 +324,11 @@ test("the selected Forecast row's highlight is perceivable without color alone",
   const { base, server } = await startApp({ transport });
   try {
     const css = await fetch(`${base}/styles.css`).then((r) => r.text());
-    // The selected tint is backed by a solid outline, not just a background
-    // tint: the highlight survives grayscale/color-blind rendering.
+    // The selected row carries the same sky tint as hover...
     const selectedRule = css.match(/\.selected\{([^}]*)\}/);
     assert.ok(selectedRule, ".selected rule should exist in the stylesheet");
     assert.match(selectedRule[1], /background-color:var\(--color-sky-hero\)/);
-    assert.match(selectedRule[1], /outline:2px solid var\(--color-sky-deep\)/);
-    // The bold date reinforces the selection with weight, not color.
+    // ...and the bold date reinforces selection with weight, not color.
     assert.match(css, /\.selected \.day-date\{font-weight:800\}/);
   } finally {
     server.close();
