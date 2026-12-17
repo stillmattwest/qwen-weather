@@ -9,6 +9,10 @@ const PADDING = 40; // keep edge labels inside the viewBox
 const TOP_OFFSET = 14; // space above the line so tooltips aren't clipped
 const TEMPERATURE_CHART_HEIGHT = 60;
 const PRECIPITATION_CHART_HEIGHT = 30;
+// Extra vertical room so the "Precipitation" title sits clear of the bars
+// and the tooltips on tall bars. Sized so even a 100% bar's tooltip
+// (band ≈ [y-8, y]) stays well below the title's glyph band.
+const PRECIPITATION_TITLE_GAP = 22;
 
 function hourLabel(hour) {
   const suffix = hour < 12 ? "AM" : "PM";
@@ -85,9 +89,9 @@ export function precipitationBars(day) {
       if (p.precipitationProbability === null) return "";
       const cx = xFor(i).toFixed(1);
       const barHeight = Math.max((p.precipitationProbability / 100) * PRECIPITATION_CHART_HEIGHT, 1);
-      const barTop = (TOP_OFFSET + PRECIPITATION_CHART_HEIGHT - barHeight).toFixed(1);
+      const barTop = (TOP_OFFSET + PRECIPITATION_CHART_HEIGHT + PRECIPITATION_TITLE_GAP - barHeight).toFixed(1);
       return `<g class="hour-point">` +
-        `<rect x="${(Number(cx) - 8).toFixed(1)}" y="${TOP_OFFSET}" width="16" height="${PRECIPITATION_CHART_HEIGHT}" fill="transparent"/>` + // generous invisible hit target
+        `<rect x="${(Number(cx) - 8).toFixed(1)}" y="${TOP_OFFSET + PRECIPITATION_TITLE_GAP}" width="16" height="${PRECIPITATION_CHART_HEIGHT}" fill="transparent"/>` + // generous invisible hit target
         `<rect x="${(Number(cx) - 6).toFixed(1)}" y="${barTop}" width="12" height="${barHeight.toFixed(1)}" fill="#0369a1" opacity="0.6"/>` +
         `<text class="hour-tip" x="${cx}" y="${Math.max(Number(barTop) - 9, 10).toFixed(1)}" text-anchor="middle" font-size="11" fill="#0f172a">${p.precipitationProbability}%</text>` +
         `</g>`;
@@ -95,6 +99,6 @@ export function precipitationBars(day) {
     .filter(Boolean)
     .join("");
 
-  return `<svg class="hourly-chart" viewBox="0 0 ${CHART_WIDTH} ${PRECIPITATION_CHART_HEIGHT + TOP_OFFSET}" role="img" aria-label="Hourly precipitation probability for ${day.date}">
+  return `<svg class="hourly-chart" viewBox="0 0 ${CHART_WIDTH} ${PRECIPITATION_CHART_HEIGHT + TOP_OFFSET + PRECIPITATION_TITLE_GAP}" role="img" aria-label="Hourly precipitation probability for ${day.date}">
 <text class="chart-title" x="${CHART_WIDTH - 4}" y="11" text-anchor="end" font-size="11" font-weight="700" fill="#0f172a">Precipitation</text>${bars}</svg>`;
 }
