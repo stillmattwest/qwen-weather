@@ -85,11 +85,17 @@ export function precipitationBars(day) {
   const bars = points
     .map((p, i) => {
       if (p.precipitationProbability === null) return "";
-      const height = (p.precipitationProbability / 100) * PRECIPITATION_CHART_HEIGHT;
-      return `<rect x="${(xFor(i) - 6).toFixed(1)}" y="${(PRECIPITATION_CHART_HEIGHT - height).toFixed(1)}" width="12" height="${Math.max(height, 1).toFixed(1)}" fill="#0369a1" opacity="0.6"/>`;
+      const cx = xFor(i).toFixed(1);
+      const barHeight = Math.max((p.precipitationProbability / 100) * PRECIPITATION_CHART_HEIGHT, 1);
+      const barTop = (TOP_OFFSET + PRECIPITATION_CHART_HEIGHT - barHeight).toFixed(1);
+      return `<g class="hour-point">` +
+        `<rect x="${(Number(cx) - 8).toFixed(1)}" y="${TOP_OFFSET}" width="16" height="${PRECIPITATION_CHART_HEIGHT}" fill="transparent"/>` + // generous invisible hit target
+        `<rect x="${(Number(cx) - 6).toFixed(1)}" y="${barTop}" width="12" height="${barHeight.toFixed(1)}" fill="#0369a1" opacity="0.6"/>` +
+        `<text class="hour-tip" x="${cx}" y="${Math.max(Number(barTop) - 9, 10).toFixed(1)}" text-anchor="middle" font-size="11" fill="#0f172a">precip. chance: ${p.precipitationProbability}%</text>` +
+        `</g>`;
     })
     .filter(Boolean)
     .join("");
 
-  return `<svg class="hourly-chart" viewBox="0 0 ${CHART_WIDTH} ${PRECIPITATION_CHART_HEIGHT}" role="img" aria-label="Hourly precipitation probability for ${day.date}">${bars}</svg>`;
+  return `<svg class="hourly-chart" viewBox="0 0 ${CHART_WIDTH} ${PRECIPITATION_CHART_HEIGHT + TOP_OFFSET}" role="img" aria-label="Hourly precipitation probability for ${day.date}">${bars}</svg>`;
 }

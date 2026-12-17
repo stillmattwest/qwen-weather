@@ -277,6 +277,9 @@ test("Day Detail: hourly precipitation probability renders as bars sharing the h
     assert.match(html, /<svg[^>]*aria-label="Hourly precipitation probability for 2026-12-18"[^>]*>[\s\S]*<rect/);
     const rectCount = (html.match(/<rect/g) || []).length;
     assert.ok(rectCount >= 24, `expected precipitation bars, found ${rectCount}`);
+    // Each bar carries a tooltip "precip. chance: xx%", revealed on hover.
+    assert.match(html, /<text class="hour-tip"[^>]*>precip\. chance: 90%<\/text>/);
+    assert.match(html, /<text class="hour-tip"[^>]*>precip\. chance: 0%<\/text>/);
   } finally {
     server.close();
   }
