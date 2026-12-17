@@ -27,6 +27,10 @@ export function createApp({ transport, now } = {}) {
       current: result.data?.current ?? null,
       days: result.data?.days ?? [],
       fetchedAtLabel: formatFetchedAt(result.data ? result.fetchedAt : null),
+      cachedFromLabel:
+        result.status === "stale" && result.data
+          ? formatFetchedAt(result.fetchedAt)
+          : null,
       iconUrl,
       describeCondition,
     });
