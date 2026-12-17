@@ -110,7 +110,7 @@
   grid-template-columns: 6.5rem 3.5rem 3rem 3rem 3.5rem;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.75rem 0;
+  padding: 0.75rem 0.75rem; /* horizontal padding separates row text from the card edge */
   text-decoration: none;
   color: inherit;
 
