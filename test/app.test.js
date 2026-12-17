@@ -253,6 +253,8 @@ test("Day Detail: hovering a temperature point shows a tooltip with the actual t
     // The sample's hourly temps for 2026-12-18 cycle 10..14°C → 50..57°F.
     assert.match(html, /<text class="hour-tip"[^>]*>50°F<\/text>/);
     assert.match(html, /<text class="hour-tip"[^>]*>57°F<\/text>/);
+    // The chart is labeled "Temperature" within the SVG itself.
+    assert.match(html, /<text class="chart-title"[^>]*>Temperature<\/text>/);
     // The tooltip is revealed instantly via CSS :hover — not the browser's
     // delayed native <title> tooltip.
     assert.doesNotMatch(html, /<circle[^>]*><title>/);
@@ -277,9 +279,12 @@ test("Day Detail: hourly precipitation probability renders as bars sharing the h
     assert.match(html, /<svg[^>]*aria-label="Hourly precipitation probability for 2026-12-18"[^>]*>[\s\S]*<rect/);
     const rectCount = (html.match(/<rect/g) || []).length;
     assert.ok(rectCount >= 24, `expected precipitation bars, found ${rectCount}`);
-    // Each bar carries a tooltip "precip. chance: xx%", revealed on hover.
-    assert.match(html, /<text class="hour-tip"[^>]*>precip\. chance: 90%<\/text>/);
-    assert.match(html, /<text class="hour-tip"[^>]*>precip\. chance: 0%<\/text>/);
+    // The chart is labeled "Precipitation" within the SVG itself.
+    assert.match(html, /<text class="chart-title"[^>]*>Precipitation<\/text>/);
+    // Each bar carries a tooltip of just "xx%", revealed on hover.
+    assert.match(html, /<text class="hour-tip"[^>]*>90%<\/text>/);
+    assert.match(html, /<text class="hour-tip"[^>]*>0%<\/text>/);
+    assert.doesNotMatch(html, /precip\. chance:/);
   } finally {
     server.close();
   }

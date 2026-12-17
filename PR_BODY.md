@@ -9,9 +9,9 @@ src/open-meteo.js    normalize(): group hourly arrays by local date,
                     °C→°F once, formatLocalTime() → "7:05 AM" / "4:52 PM"
 src/charts.js        temperatureSparkline()  SVG polyline + circles, hour labels,
                     role="img" + aria-label "Hourly temperatures for <date>: min°F to max°F",
-                    per-point CSS tooltip (e.g. "65°F"), instant on hover
+                    in-chart "Temperature" label, per-point CSS tooltip (e.g. "65°F")
                     precipitationBars()      SVG rects sharing the same hour axis,
-                    per-bar "precip. chance: xx%" tooltip, instant on hover
+                    in-chart "Precipitation" label, per-bar "xx%" tooltip
 views/index.ejs      Day Detail section below the Selected Day hero
 src/tailwind.css     day-detail, hourly-chart, day-detail-sun utilities
 ```
@@ -34,6 +34,7 @@ Out of scope (agreed in design): hourly icons, `is_day` shading, apparent temper
 ```html
 <svg class="hourly-chart" viewBox="0 0 600 98" role="img"
      aria-label="Hourly temperatures for 2026-12-18: 50°F to 57°F">
+  <text class="chart-title" …>Temperature</text>
   <g class="hour-point">
     <circle cx="…" cy="…" r="7" fill="transparent"/> <!-- hit target -->
     <circle class="hour-dot" cx="…" cy="…" r="2.5" fill="#0369a1"/>
@@ -42,10 +43,11 @@ Out of scope (agreed in design): hourly icons, `is_day` shading, apparent temper
   …</svg>
 <svg class="hourly-chart" viewBox="0 0 600 44" role="img"
      aria-label="Hourly precipitation probability for 2026-12-18">
+  <text class="chart-title" …>Precipitation</text>
   <g class="hour-point">
     <rect x="…" width="16" fill="transparent"/> <!-- hit target -->
     <rect x="…" width="12" fill="#0369a1" opacity="0.6"/>
-    <text class="hour-tip" …>precip. chance: 90%</text>
+    <text class="hour-tip" …>90%</text>
   </g>
   …</svg>
 <dt>Sunrise</dt><dd>7:05 AM</dd>
@@ -64,7 +66,7 @@ All 16 HTTP-seam tests pass, including six new Day Detail checks:
 ℹ tests 16  pass 16  fail 0
 ```
 
-Hovering a temperature point shows its temperature instantly via CSS `:hover` (e.g. `65°F`); hovering a precipitation bar shows `precip. chance: xx%`. The browser's delayed native `<title>` tooltip is not used; generous invisible hit targets make both easy to hover, and a hover halo makes the hovered temperature point obvious.
+The charts are labeled inside the SVG itself (`Temperature` / `Precipitation`), so the tooltips carry only the value: hovering a temperature point shows `65°F`, hovering a precipitation bar shows `90%`. Both are revealed instantly via CSS `:hover`; the browser's delayed native `<title>` tooltip is not used. Generous invisible hit targets make both easy to hover, and a hover halo makes the hovered temperature point obvious.
 
 Live check against Open-Meteo (real upstream, one cached fetch):
 
