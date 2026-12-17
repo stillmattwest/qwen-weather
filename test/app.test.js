@@ -243,6 +243,22 @@ test("Day Detail: hourly temperature sparkline with hour labels and a temperatur
   }
 });
 
+test("Day Detail: hovering a temperature point shows a tooltip with the actual temperature", async () => {
+  const { transport } = stubTransport(samplePayload());
+  const { base, server } = await startApp({ transport });
+  try {
+    const res = await fetch(`${base}/?day=2026-12-18`);
+    const html = await res.text();
+    // Every point carries an SVG <title> (native hover tooltip), e.g. 50°F.
+    // The sample's hourly temps for 2026-12-18 cycle 10..14°C → 50..57°F.
+    assert.match(html, /<circle[^>]*><title>50°F<\/title><\/circle>/);
+    assert.match(html, /<circle[^>]*><title>57°F<\/title><\/circle>/);
+    assert.doesNotMatch(html, /<circle[^>]*\/>\s*<title/);
+  } finally {
+    server.close();
+  }
+});
+
 test("Day Detail: hourly precipitation probability renders as bars sharing the hour axis", async () => {
   const { transport } = stubTransport(samplePayload());
   const { base, server } = await startApp({ transport });

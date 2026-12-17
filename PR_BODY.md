@@ -8,7 +8,8 @@ src/config.js        buildOpenMeteoUrl: +hourly=temperature_2m,precipitation_pro
 src/open-meteo.js    normalize(): group hourly arrays by local date,
                     °C→°F once, formatLocalTime() → "7:05 AM" / "4:52 PM"
 src/charts.js        temperatureSparkline()  SVG polyline + circles, hour labels,
-                    role="img" + aria-label "Hourly temperatures for <date>: min°F to max°F"
+                    role="img" + aria-label "Hourly temperatures for <date>: min°F to max°F",
+                    per-point <title> for the native hover tooltip (e.g. "65°F")
                     precipitationBars()      SVG rects sharing the same hour axis
 views/index.ejs      Day Detail section below the Selected Day hero
 src/tailwind.css     day-detail, hourly-chart, day-detail-sun utilities
@@ -31,14 +32,16 @@ Out of scope (agreed in design): hourly icons, `is_day` shading, apparent temper
 
 ```html
 <svg class="hourly-chart" viewBox="0 0 600 84" role="img"
-     aria-label="Hourly temperatures for 2026-12-18: 50°F to 57°F">…</svg>
+     aria-label="Hourly temperatures for 2026-12-18: 50°F to 57°F">
+  <circle cx="…" cy="…" r="2.5" fill="#0369a1"><title>50°F</title></circle>
+  …</svg>
 <svg class="hourly-chart" viewBox="0 0 600 30" role="img"
      aria-label="Hourly precipitation probability for 2026-12-18">…<rect …/>…</svg>
 <dt>Sunrise</dt><dd>7:05 AM</dd>
 <dt>Sunset</dt><dd>4:52 PM</dd>
 ```
 
-All 15 HTTP-seam tests pass, including five new Day Detail checks:
+All 16 HTTP-seam tests pass, including six new Day Detail checks:
 
 ```text
 ✔ Day Detail: the single upstream fetch asks for hourly temps, hourly precipitation and sunrise/sunset
@@ -46,8 +49,10 @@ All 15 HTTP-seam tests pass, including five new Day Detail checks:
 ✔ Day Detail: hourly precipitation probability renders as bars sharing the hour axis
 ✔ Day Detail: sunrise and sunset render in 12-hour AM/PM format
 ✔ Day Detail: hourly temperature °C values are converted to °F at the client boundary
-ℹ tests 15  pass 15  fail 0
+ℹ tests 16  pass 16  fail 0
 ```
+
+Hovering a point shows its temperature as a tooltip (native SVG `<title>`), e.g. `65°F`; a hover halo makes the hovered point obvious.
 
 Live check against Open-Meteo (real upstream, one cached fetch):
 

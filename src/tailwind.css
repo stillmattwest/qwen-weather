@@ -182,6 +182,17 @@
   height: auto;
 }
 
+/* Hover feedback for the temperature sparkline's points: the native <title>
+ * tooltip shows the temperature; the halo makes the hovered point obvious. */
+.hourly-chart circle {
+  cursor: pointer;
+}
+
+.hourly-chart circle:hover {
+  stroke: var(--color-slate-ink);
+  stroke-width: 4;
+}
+
 @utility day-detail-sun {
   display: flex;
   gap: 1.5rem;

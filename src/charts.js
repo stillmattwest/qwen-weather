@@ -41,8 +41,10 @@ export function temperatureSparkline(day) {
   points.forEach((p, i) => {
     if (p.temperatureF === null) return; // skip missing hours
     coords.push(`${xFor(i).toFixed(1)},${yFor(p.temperatureF).toFixed(1)}`);
+    // <title> gives the native hover tooltip (e.g. "65°F") and an accessible
+    // name for the point.
     circles.push(
-      `<circle cx="${xFor(i).toFixed(1)}" cy="${yFor(p.temperatureF).toFixed(1)}" r="2.5" fill="#0369a1"/>`
+      `<circle cx="${xFor(i).toFixed(1)}" cy="${yFor(p.temperatureF).toFixed(1)}" r="2.5" fill="#0369a1"><title>${p.temperatureF}\u00b0F</title></circle>`
     );
   });
 
