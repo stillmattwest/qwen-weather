@@ -1,61 +1,87 @@
+# PR: Location selector — typeahead search & ZIP code (U.S. only) (#13)
+
 ## Summary
 
-The final polish pass for the **Selected Day** feature: the selected **Forecast** row's highlight stays a sky tint (the same as hover) with the bold date as the non-color cue, both Day Detail charts are asserted accessible through the HTTP seam, and the Day Detail view's typography matches the app's existing design language. No new data or behaviour — presentation and accessibility only.
+The weather page was hardcoded to Atascadero, CA. This PR makes the page
+location-driven and adds a selector so any U.S. location can be picked —
+typeahead name search or a 5-digit ZIP code — with the selection carried in
+the URL.
 
 ```text
-src/tailwind.css
-  .forecast-link.selected   sky tint highlight + bold date (perceivable
-                            without color via weight, not just the tint)
-  .forecast-link            0.75rem padding separates row text from the card edge
-  .day-detail-sun dt/dd     uppercase sky-deep labels, ink values — matches
-                            the conditions-label / forecast-row typography
-test/app.test.js
-  selected-row highlight    tint + bold date asserted in the compiled stylesheet
-  precipitation bars        role="img" asserted alongside the existing aria-label
+views/index.ejs
+  <h1>/<title>                 ← Selected Location name (or Atascadero default)
+  location-selector
+    search-box (#location-search) → /api/search?q= → typeahead.js dropdown
+    zip-form (?zip=)             → server-side resolve → 302 redirect
+  hero / Forecast / Day Detail  ← unchanged; only the location changes
+
+src/geocoding.js (new)
+  searchByName()  → Open-Meteo geocoding API, countryCode=US filter
+  resolveZip()    → api.zippopotam.us, first/primary place
+  normalizes to { name, latitude, longitude } at the module boundary
+
+src/cache.js
+  getData(key) — one entry per location key; 4h absolute expiry,
+  stale-serve, single-flight dedupe, error card all per location
+
+src/server.js
+  selectLocation()  — ?lat=&lon=&name= or Atascadero, CA fallback
+  /api/search       — typeahead JSON endpoint; failures → inline message
+  /?zip=            — valid ZIP → 302 to ?lat=&lon=&name=;
+                      invalid/failing → inline zipError, weather unaffected
 ```
 
-The sparkline and precipitation bars already carried `role="img"` and descriptive `aria-label`s from #8; this PR verifies them end-to-end and tightens the Day Detail typography (sunrise/sunset labels now use the same uppercase, letter-spaced style as the rest of the app). Forecast rows gain horizontal padding so the date, icon, and temperatures no longer sit flush against the card edge.
+No new dependencies: typeahead is vanilla JS (`public/typeahead.js`,
+debounced fetch) and the ZIP input is a plain form submit handled
+server-side.
 
 ## Evidence
 
-**Before:** the selected **Forecast** row was highlighted only by a sky-toned background tint — with no non-color cue beyond the tint itself. The precipitation chart's `role="img"` was unverified at the seam, and sunrise/sunset labels used plain ink styling.
+**Before:** one hardcoded location; no search UI; cache held a single entry.
 
-**After:** rendered HTML for the Selected Day (transport stubbed, verified through the HTTP seam):
-
-```html
-<a class="forecast-link selected" href="/?day=2026-12-20" aria-current="true">
-...
-<svg class="hourly-chart" viewBox="0 0 600 98" role="img"
-     aria-label="Hourly temperatures for 2026-12-20: 50°F to 57°F">
-<svg class="hourly-chart" viewBox="0 0 600 44" role="img"
-     aria-label="Hourly precipitation probability for 2026-12-20">
-```
-
-The compiled stylesheet carries the tint highlight and the bold date weight cue:
-
-```css
-.selected{background-color:var(--color-sky-hero)}
-.selected .day-date{font-weight:800}
-```
-
-All 17 HTTP-seam tests pass, including two new checks:
+**After:** 32/32 tests pass through the single HTTP seam (stubbed
+transports, injectable fake clock), including 15 new ones:
 
 ```text
-✔ the selected Forecast row's highlight is perceivable without color alone
-✔ Day Detail: hourly precipitation probability renders as bars sharing the hour axis (now asserting role="img")
-ℹ tests 17  pass 17  fail 0
+✔ no location parameters still shows the default Atascadero, CA
+✔ ?lat=&lon=&name= renders that location's Conditions and Forecast
+✔ ?day= selection works on top of a selected location
+✔ invalid or missing location parameters fall back to Atascadero, CA
+✔ cache stores one entry per location: a second location does not evict the first
+✔ single-flight dedupe is per location
+✔ stale-serve and error card behavior still hold per location
+✔ typeahead: /api/search returns matching U.S. locations as JSON
+✔ typeahead: geocoding failure returns a friendly inline message, not a page break
+✔ ZIP form: valid ZIP resolves to a location and redirects to a shareable URL
+✔ ZIP form: a ZIP that maps to multiple places resolves to the first result
+✔ ZIP form: invalid input is rejected inline with no geocoding call
+✔ ZIP form: geocoding failure shows a friendly inline message without breaking the page
+✔ typeahead UI is present on the page with a search box and dropdown
 ```
 
-Live check against Open-Meteo (real upstream, one cached fetch):
+Live upstream smoke test (no stubs):
 
 ```text
-aria-label="Hourly temperatures for 2026-12-18: 50°F to 70°F"
+$ curl /api/search?q=San%20Jose
+{"results":[{"name":"San Jose, CA","latitude":37.33939,"longitude":-121.89496}, ...]}
+
+$ curl -o /dev/null -w "%{http_code} %{redirect_url}" /?zip=95112
+302 http://…/?lat=37.3476&lon=-121.887&name=San%20Jose%2C%20CA
+
+$ curl /?lat=40.71&lon=-74.01&name=New%20York%2C%20NY | grep '<h1'
+<h1 …>New York, NY</h1>
 ```
 
 ## Merge Danger
 
 **Door:** two-way
 
-Purely presentational CSS and test assertions — no data, cache, or upstream changes. Rolling back reverts the branch cleanly.
+The URL format (`?lat=&lon=&name=`) and cache keys are additive; no data is
+persisted, no migrations, no cookies. Rolling back reverts to the hardcoded
+Atascadero page.
 
-**Blast Radius:** the selected **Forecast** row's highlight and the Day Detail chart labels.
+**Blast Radius:** layout
+
+The location selector adds a section above the hero, shifting the page down
+slightly; existing links and deep links keep working via the default
+fallback.

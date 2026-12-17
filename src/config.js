@@ -1,4 +1,7 @@
-// Static configuration. Location is hardcoded per the spec — no search UI.
+// Static configuration.
+// LOCATION is the default fallback (Atascadero, CA) used when no location is
+// specified in the URL; the location selector (#13) can address any location
+// via ?lat=&lon=&name= query parameters.
 
 export const LOCATION = {
   name: "Atascadero, CA",

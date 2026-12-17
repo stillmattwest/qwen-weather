@@ -1,4 +1,4 @@
-import { buildOpenMeteoUrl, LOCATION } from "./config.js";
+import { buildOpenMeteoUrl } from "./config.js";
 
 /**
  * The only module that talks to the Open-Meteo upstream API.
@@ -14,8 +14,8 @@ export function createOpenMeteoClient({ transport } = {}) {
       return res.json();
     });
 
-  async function load() {
-    const raw = await fetchJson(buildOpenMeteoUrl(LOCATION));
+  async function load(location) {
+    const raw = await fetchJson(buildOpenMeteoUrl(location));
     return normalize(raw);
   }
 

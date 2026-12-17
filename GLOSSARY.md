@@ -1,11 +1,19 @@
 # Local Weather
 
-A small web app that shows the weather outlook for Atascadero, CA.
+A small web app that shows the weather outlook for Atascadero, CA by default, or for any U.S. location the user selects.
 
 ## Language
 
+**Selected Location**:
+The U.S. location whose weather the app is currently showing, chosen via the location selector (typeahead search or ZIP code) and carried in the `?lat=&lon=&name=` query parameters. When none is selected, the app falls back to Atascadero, CA.
+_Avoid_: Chosen place, picked location
+
+**Location Selector**:
+The search box and ZIP code input on the main page that let the user pick a **Selected Location**.
+_Avoid_: Search widget, location picker
+
 **Forecast**:
-The ten-day, day-by-day weather outlook for Atascadero that the app renders.
+The ten-day, day-by-day weather outlook for the **Selected Location** that the app renders.
 _Avoid_: Weather, prediction, outlook
 
 **Conditions**:

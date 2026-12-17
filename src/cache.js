@@ -1,39 +1,45 @@
 import { CACHE_TTL_MS } from "./config.js";
 
 /**
- * In-process cache with 4-hour ABSOLUTE expiry (not sliding) and
- * single-flight dedupe: concurrent requests during an expiry window share
- * exactly one upstream fetch.
+ * In-process cache with 4-hour ABSOLUTE expiry (not sliding), one entry per
+ * location, and single-flight dedupe: concurrent requests for the same
+ * location share exactly one upstream fetch, while different locations are
+ * cached and fetched independently.
  *
- * `load` is the upstream fetch function; `now` is an injectable clock
- * (defaults to Date.now) so tests can fake time.
+ * `load` is the upstream fetch function and receives the location key;
+ * `now` is an injectable clock (defaults to Date.now) so tests can fake time.
  */
 export function createWeatherCache({ load, now = () => Date.now(), ttl = CACHE_TTL_MS }) {
-  let entry = null; // { data, fetchedAt, error }
-  let inflight = null; // single-flight: one shared promise
+  const entries = new Map(); // key -> { data, fetchedAt, error }
+  const inflightByKey = new Map(); // key -> shared promise
 
   function isFresh(ts) {
     return ts !== undefined && now() - ts < ttl;
   }
 
-  function currentEntry() {
+  function currentEntry(key) {
+    const entry = entries.get(key);
     if (entry && isFresh(entry.fetchedAt)) return entry;
     return null; // stale or empty
   }
 
-  async function getData() {
-    const fresh = currentEntry();
+  async function getData(key) {
+    const fresh = currentEntry(key);
     if (fresh) return { ...fresh, status: "fresh" };
 
-    if (!inflight) {
-      inflight = doFetch().finally(() => {
-        inflight = null;
-      });
+    if (!inflightByKey.has(key)) {
+      inflightByKey.set(
+        key,
+        doFetch(key).finally(() => {
+          inflightByKey.delete(key);
+        })
+      );
     }
-    const inflightResult = await inflight;
+    const inflightResult = await inflightByKey.get(key);
 
     if (inflightResult.error) {
       // Upstream failure: serve stale data if we have any.
+      const entry = entries.get(key);
       if (entry) {
         return {
           data: entry.data,
@@ -46,13 +52,13 @@ export function createWeatherCache({ load, now = () => Date.now(), ttl = CACHE_T
     }
 
     const fetchedAt = now();
-    entry = { data: inflightResult.data, fetchedAt };
+    entries.set(key, { data: inflightResult.data, fetchedAt });
     return { data: inflightResult.data, fetchedAt, status: "fresh" };
   }
 
-  async function doFetch() {
+  async function doFetch(key) {
     try {
-      const data = await load();
+      const data = await load(key);
       return { data };
     } catch (error) {
       return { error };
