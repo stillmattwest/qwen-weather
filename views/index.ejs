@@ -21,7 +21,9 @@
     </section>
     <% } %>
 
-    <% if (fetchedAtLabel) { %>
+    <% if (cachedFromLabel) { %>
+    <p class="cache-banner" role="status">Cached from <%= cachedFromLabel %></p>
+    <% } else if (fetchedAtLabel) { %>
     <p class="fetched-at">Fetched <%= fetchedAtLabel %></p>
     <% } %>
 

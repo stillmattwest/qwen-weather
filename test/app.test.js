@@ -112,6 +112,47 @@ test("single-flight: concurrent requests trigger exactly one upstream fetch", as
   }
 });
 
+test("upstream failure after cache expiry serves stale data with a cached-from banner", async () => {
+  let time = 1_797_440_400_000; // 2026-12-16T09:00:00-08:00
+  const now = () => time;
+  let fail = false;
+  const transport = async () => {
+    if (fail) throw new Error("upstream down");
+    return samplePayload();
+  };
+  const { base, server } = await startApp({ transport, now });
+  try {
+    await fetch(`${base}/`); // populates cache
+
+    // Cache goes stale (4-hour absolute expiry), then upstream fails.
+    time += 4 * 60 * 60 * 1000;
+    fail = true;
+    const res = await fetch(`${base}/`);
+    const html = await res.text();
+    assert.equal(res.status, 200, "stale data should still be served");
+    assert.match(html, /cache-banner/);
+    assert.match(html, /Cached from/);
+    // The stale timestamp is rendered, not a debug artifact.
+    assert.match(html, /Cached from[^<]*Dec 16, 9:00 AM/);
+    assert.doesNotMatch(html, /upstream down/);
+  } finally {
+    server.close();
+  }
+});
+
+test("fresh data is served without a cached-from banner", async () => {
+  const { transport } = stubTransport(samplePayload());
+  const { base, server } = await startApp({ transport });
+  try {
+    const res = await fetch(`${base}/`);
+    const html = await res.text();
+    assert.equal(res.status, 200);
+    assert.doesNotMatch(html, /cache-banner/);
+  } finally {
+    server.close();
+  }
+});
+
 test("upstream failure with no cached data renders an error card", async () => {
   const transport = async () => {
     throw new Error("upstream down");
