@@ -1,0 +1,129 @@
+/* Tailwind input: compiled by `npm run build:css` into public/styles.css.
+ * No browser CDN — one purged CSS file served as a static asset. */
+@import "tailwindcss";
+
+@source "../views";
+
+/* Brand palette: calm sky tones for a friendly weather app. */
+@theme {
+  --color-sky-hero: #e0f2fe;
+  --color-sky-deep: #0369a1;
+  --color-slate-ink: #0f172a;
+  --color-amber-banner: #fef3c7;
+  --color-amber-banner-ink: #92400e;
+  --color-rose-card: #fee2e2;
+  --color-rose-card-ink: #9f1237;
+}
+
+/* Component classes keep the semantic names used in the views (and tests). */
+@utility page-container {
+  margin-inline: auto;
+  max-width: 42rem;
+  padding: 1rem;
+}
+
+@utility hero {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  border-radius: 1rem;
+  background-color: var(--color-sky-hero);
+  padding: 1.5rem;
+  margin-bottom: 1rem;
+}
+
+@utility hero-temp {
+  font-size: 3rem;
+  font-weight: 800;
+  color: var(--color-sky-deep);
+}
+
+@utility hero-conditions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+@utility conditions-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-sky-deep);
+}
+
+@utility forecast {
+  border-radius: 1rem;
+  background-color: #ffffff;
+  padding: 1.5rem;
+  margin-top: 1rem;
+}
+
+@utility forecast-title {
+  margin: 0 0 1rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--color-slate-ink);
+}
+
+@utility forecast-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@utility forecast-row {
+  display: grid;
+  grid-template-columns: 6.5rem 3.5rem 3rem 3rem 3.5rem;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid #e2e8f0;
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+@utility day-date {
+  font-weight: 600;
+  color: var(--color-slate-ink);
+}
+
+@utility day-high {
+  font-weight: 600;
+  color: var(--color-sky-deep);
+}
+
+@utility day-low {
+  color: #64748b;
+}
+
+@utility day-precip {
+  font-size: 0.875rem;
+  color: #64748b;
+}
+
+@utility fetched-at {
+  color: #64748b;
+  font-size: 0.875rem;
+}
+
+/* Stale-cache banner: part of the design, not a debug artifact. */
+@utility cache-banner {
+  margin: 0 0 1rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  background-color: var(--color-amber-banner);
+  color: var(--color-amber-banner-ink);
+  font-weight: 600;
+  text-align: center;
+}
+
+@utility error-card {
+  border-radius: 1rem;
+  background-color: var(--color-rose-card);
+  color: var(--color-rose-card-ink);
+  padding: 1.5rem;
+}
