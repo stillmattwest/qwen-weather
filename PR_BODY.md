@@ -10,7 +10,8 @@ src/open-meteo.js    normalize(): group hourly arrays by local date,
 src/charts.js        temperatureSparkline()  SVG polyline + circles, hour labels,
                     role="img" + aria-label "Hourly temperatures for <date>: min°F to max°F",
                     per-point CSS tooltip (e.g. "65°F"), instant on hover
-                    precipitationBars()      SVG rects sharing the same hour axis
+                    precipitationBars()      SVG rects sharing the same hour axis,
+                    per-bar "precip. chance: xx%" tooltip, instant on hover
 views/index.ejs      Day Detail section below the Selected Day hero
 src/tailwind.css     day-detail, hourly-chart, day-detail-sun utilities
 ```
@@ -31,7 +32,7 @@ Out of scope (agreed in design): hourly icons, `is_day` shading, apparent temper
 **After:** rendered HTML for the Selected Day (transport stubbed) carries the charts and sun times:
 
 ```html
-<svg class="hourly-chart" viewBox="0 0 600 84" role="img"
+<svg class="hourly-chart" viewBox="0 0 600 98" role="img"
      aria-label="Hourly temperatures for 2026-12-18: 50°F to 57°F">
   <g class="hour-point">
     <circle cx="…" cy="…" r="7" fill="transparent"/> <!-- hit target -->
@@ -39,8 +40,14 @@ Out of scope (agreed in design): hourly icons, `is_day` shading, apparent temper
     <text class="hour-tip" …>50°F</text>
   </g>
   …</svg>
-<svg class="hourly-chart" viewBox="0 0 600 30" role="img"
-     aria-label="Hourly precipitation probability for 2026-12-18">…<rect …/>…</svg>
+<svg class="hourly-chart" viewBox="0 0 600 44" role="img"
+     aria-label="Hourly precipitation probability for 2026-12-18">
+  <g class="hour-point">
+    <rect x="…" width="16" fill="transparent"/> <!-- hit target -->
+    <rect x="…" width="12" fill="#0369a1" opacity="0.6"/>
+    <text class="hour-tip" …>precip. chance: 90%</text>
+  </g>
+  …</svg>
 <dt>Sunrise</dt><dd>7:05 AM</dd>
 <dt>Sunset</dt><dd>4:52 PM</dd>
 ```
@@ -51,12 +58,13 @@ All 16 HTTP-seam tests pass, including six new Day Detail checks:
 ✔ Day Detail: the single upstream fetch asks for hourly temps, hourly precipitation and sunrise/sunset
 ✔ Day Detail: hourly temperature sparkline with hour labels and a temperature-range aria-label
 ✔ Day Detail: hourly precipitation probability renders as bars sharing the hour axis
+✔ Day Detail: hovering a temperature point shows a tooltip with the actual temperature
 ✔ Day Detail: sunrise and sunset render in 12-hour AM/PM format
 ✔ Day Detail: hourly temperature °C values are converted to °F at the client boundary
 ℹ tests 16  pass 16  fail 0
 ```
 
-Hovering a point shows its temperature instantly via CSS `:hover` (e.g. `65°F`); the browser's delayed native `<title>` tooltip is not used, and a generous invisible hit target makes points easy to hover. A hover halo makes the hovered point obvious.
+Hovering a temperature point shows its temperature instantly via CSS `:hover` (e.g. `65°F`); hovering a precipitation bar shows `precip. chance: xx%`. The browser's delayed native `<title>` tooltip is not used; generous invisible hit targets make both easy to hover, and a hover halo makes the hovered temperature point obvious.
 
 Live check against Open-Meteo (real upstream, one cached fetch):
 
