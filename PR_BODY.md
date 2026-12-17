@@ -1,85 +1,67 @@
 ## Summary
 
-One cached upstream fetch now asks for hourly temperature, hourly precipitation probability, and daily sunrise/sunset alongside the existing parameters — no second call. The **Selected Day** hero gains a **Day Detail** below the icon/high-low: an hourly temperature sparkline, precipitation-probability bars on the same hour axis, and sunrise/sunset times.
+The final polish pass for the **Selected Day** feature: the selected **Forecast** row's highlight no longer relies on color alone, both Day Detail charts are asserted accessible through the HTTP seam, and the Day Detail view's typography matches the app's existing design language. No new data or behaviour — presentation and accessibility only.
 
 ```text
-src/config.js        buildOpenMeteoUrl: +hourly=temperature_2m,precipitation_probability
-                    +daily sunrise,sunset            (one fetch, unchanged cache/expiry/dedupe)
-src/open-meteo.js    normalize(): group hourly arrays by local date,
-                    °C→°F once, formatLocalTime() → "7:05 AM" / "4:52 PM"
-src/charts.js        temperatureSparkline()  SVG polyline + circles, hour labels,
-                    role="img" + aria-label "Hourly temperatures for <date>: min°F to max°F",
-                    in-chart "Temperature" label, per-point CSS tooltip (e.g. "65°F")
-                    precipitationBars()      SVG rects sharing the same hour axis,
-                    in-chart "Precipitation" label, per-bar "xx%" tooltip
-views/index.ejs      Day Detail section below the Selected Day hero
-src/tailwind.css     day-detail, hourly-chart, day-detail-sun utilities
+src/tailwind.css
+  .forecast-link.selected   background tint + 2px solid outline + border-radius
+                            (perceivable without color, rounded to the app's design)
+  .day-detail-sun dt/dd     uppercase sky-deep labels, ink values — matches
+                            the conditions-label / forecast-row typography
+test/app.test.js
+  selected-row highlight    outline asserted in the compiled stylesheet
+  precipitation bars        role="img" asserted alongside the existing aria-label
 ```
 
 ```diff
- src/config.js
-   daily: "…,precipitation_probability_max",
-+  hourly: "temperature_2m,precipitation_probability",
-+  daily: "…,sunrise,sunset",
+ src/tailwind.css
+   &.selected {
+     background-color: var(--color-sky-hero);
++    border-radius: 0.75rem;
++    outline: 2px solid var(--color-sky-deep);
 ```
 
-Out of scope (agreed in design): hourly icons, `is_day` shading, apparent temperature, wind, UV index.
+The sparkline and precipitation bars already carried `role="img"` and descriptive `aria-label`s from #8; this PR verifies them end-to-end and tightens the Day Detail typography (sunrise/sunset labels now use the same uppercase, letter-spaced style as the rest of the app).
 
 ## Evidence
 
-**Before:** `?day=` showed only the icon, high/low, and date.
+**Before:** the selected **Forecast** row was highlighted only by a sky-toned background tint — invisible to users who rely on more than color. The precipitation chart's `role="img"` was unverified at the seam, and sunrise/sunset labels used plain ink styling.
 
-**After:** rendered HTML for the Selected Day (transport stubbed) carries the charts and sun times:
+**After:** rendered HTML for the Selected Day (transport stubbed, verified through the HTTP seam):
 
 ```html
+<a class="forecast-link selected" href="/?day=2026-12-20" aria-current="true">
+...
 <svg class="hourly-chart" viewBox="0 0 600 98" role="img"
-     aria-label="Hourly temperatures for 2026-12-18: 50°F to 57°F">
-  <text class="chart-title" …>Temperature</text>
-  <g class="hour-point">
-    <circle cx="…" cy="…" r="7" fill="transparent"/> <!-- hit target -->
-    <circle class="hour-dot" cx="…" cy="…" r="2.5" fill="#0369a1"/>
-    <text class="hour-tip" …>50°F</text>
-  </g>
-  …</svg>
+     aria-label="Hourly temperatures for 2026-12-20: 50°F to 57°F">
 <svg class="hourly-chart" viewBox="0 0 600 44" role="img"
-     aria-label="Hourly precipitation probability for 2026-12-18">
-  <text class="chart-title" …>Precipitation</text>
-  <g class="hour-point">
-    <rect x="…" width="16" fill="transparent"/> <!-- hit target -->
-    <rect x="…" width="12" fill="#0369a1" opacity="0.6"/>
-    <text class="hour-tip" …>90%</text>
-  </g>
-  …</svg>
-<dt>Sunrise</dt><dd>7:05 AM</dd>
-<dt>Sunset</dt><dd>4:52 PM</dd>
+     aria-label="Hourly precipitation probability for 2026-12-20">
 ```
 
-All 16 HTTP-seam tests pass, including six new Day Detail checks:
+Compiled stylesheet now carries the non-color cue:
+
+```css
+.selected{background-color:var(--color-sky-hero);outline:2px solid var(--color-sky-deep);border-radius:.75rem}
+```
+
+All 17 HTTP-seam tests pass, including two new checks:
 
 ```text
-✔ Day Detail: the single upstream fetch asks for hourly temps, hourly precipitation and sunrise/sunset
-✔ Day Detail: hourly temperature sparkline with hour labels and a temperature-range aria-label
-✔ Day Detail: hourly precipitation probability renders as bars sharing the hour axis
-✔ Day Detail: hovering a temperature point shows a tooltip with the actual temperature
-✔ Day Detail: sunrise and sunset render in 12-hour AM/PM format
-✔ Day Detail: hourly temperature °C values are converted to °F at the client boundary
-ℹ tests 16  pass 16  fail 0
+✔ the selected Forecast row's highlight is perceivable without color alone
+✔ Day Detail: hourly precipitation probability renders as bars sharing the hour axis (now asserting role="img")
+ℹ tests 17  pass 17  fail 0
 ```
-
-The charts are labeled inside the SVG itself (`Temperature` / `Precipitation`), so the tooltips carry only the value: hovering a temperature point shows `65°F`, hovering a precipitation bar shows `90%`. Both are revealed instantly via CSS `:hover`; the browser's delayed native `<title>` tooltip is not used. Generous invisible hit targets make both easy to hover, and a hover halo makes the hovered temperature point obvious.
 
 Live check against Open-Meteo (real upstream, one cached fetch):
 
 ```text
-aria-label="Hourly temperatures for 2026-12-17: 45°F to 66°F"
-<dt>Sunrise</dt><dd>7:05 AM</dd>
-<dt>Sunset</dt><dd>4:52 PM</dd>
+aria-label="Hourly temperatures for 2026-12-18: 50°F to 70°F"
 ```
 
 ## Merge Danger
 
 **Door:** two-way
 
-The upstream request gains parameters and the view gains a section, but the cache shape, 4-hour absolute expiry, single-flight dedupe, and stale-serve behaviour are unchanged. Rolling back reverts the branch cleanly.
+Purely presentational CSS and test assertions — no data, cache, or upstream changes. Rolling back reverts the branch cleanly.
 
-**Blast Radius:** one upstream call and the Selected Day hero.
+**Blast Radius:** the selected **Forecast** row's highlight and the Day Detail chart labels.
