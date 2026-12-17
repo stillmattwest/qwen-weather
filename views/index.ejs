@@ -10,6 +10,38 @@
   <main class="page-container py-8">
     <h1 class="mb-6 text-2xl font-bold tracking-tight"><%= locationName %></h1>
 
+    <section class="location-selector" aria-label="Location selector">
+      <div class="search-box">
+        <label class="search-label" for="location-search">Search for a location</label>
+        <input
+          id="location-search"
+          type="text"
+          autocomplete="off"
+          placeholder="e.g. San Jose, CA"
+          aria-describedby="search-error"
+        />
+        <ul id="search-results" class="search-results" role="listbox" hidden></ul>
+        <p id="search-error" class="search-error" role="alert" hidden></p>
+      </div>
+      <form class="zip-form" action="/" method="get">
+        <label class="zip-label" for="zip-input">ZIP code</label>
+        <input
+          id="zip-input"
+          name="zip"
+          type="text"
+          inputmode="numeric"
+          pattern="[0-9]{5}"
+          maxlength="5"
+          placeholder="95112"
+          aria-describedby="zip-error"
+        />
+        <button type="submit">Go</button>
+        <% if (zipError) { %>
+        <p id="zip-error" class="zip-error" role="alert"><%= zipError %></p>
+        <% } %>
+      </form>
+    </section>
+
     <% if (selectedDay) { %>
     <section class="hero shadow-lg shadow-sky-900/10" aria-label="Selected Day">
       <div class="hero-temps">
@@ -20,7 +52,7 @@
         <img class="icon" src="<%= iconUrl(selectedDay.weatherCode) %>" alt="<%= describeCondition(selectedDay.weatherCode) %> for <%= selectedDay.date %>" width="64" height="64" />
         <span class="conditions-label"><%= selectedDay.date %></span>
       </div>
-      <a class="current-link" href="/">Current Conditions</a>
+      <a class="current-link" href="<%= hrefBase %>">Current Conditions</a>
     </section>
     <% if (dayDetail) { %>
     <section class="day-detail shadow-lg shadow-sky-900/10" aria-label="Day Detail">
@@ -53,9 +85,9 @@
     <section class="forecast shadow-sm" aria-label="Forecast">
       <h2 class="forecast-title">Forecast</h2>
       <ul class="forecast-rows">
-        <% days.forEach((day) => { const isSelected = selectedDay && selectedDay.date === day.date; %>
+        <% days.forEach((day) => { const isSelected = selectedDay && selectedDay.date === day.date; const href = dayHref(day.date); %>
         <li class="forecast-row" id="day-<%= day.date %>">
-          <a class="forecast-link<%= isSelected ? ' selected' : '' %>" href="/?day=<%= day.date %>"<%- isSelected ? ' aria-current="true"' : '' %>>
+          <a class="forecast-link<%= isSelected ? ' selected' : '' %>" href="<%= href %>"<%- isSelected ? ' aria-current="true"' : '' %>>
             <span class="day-date"><%= day.date %></span>
             <img class="icon" src="<%= iconUrl(day.weatherCode) %>" alt="<%= describeCondition(day.weatherCode) %> for <%= day.date %>" width="40" height="40" />
             <span class="day-high"><%= day.maxF %>&deg;F</span>
@@ -66,6 +98,7 @@
         <% }) %>
       </ul>
     </section>
+    <script src="/typeahead.js" defer></script>
   </main>
 </body>
 </html>
