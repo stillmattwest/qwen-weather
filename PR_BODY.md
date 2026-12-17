@@ -6,6 +6,7 @@ The final polish pass for the **Selected Day** feature: the selected **Forecast*
 src/tailwind.css
   .forecast-link.selected   sky tint highlight + bold date (perceivable
                             without color via weight, not just the tint)
+  .forecast-link            0.75rem padding separates row text from the card edge
   .day-detail-sun dt/dd     uppercase sky-deep labels, ink values — matches
                             the conditions-label / forecast-row typography
 test/app.test.js
@@ -13,7 +14,7 @@ test/app.test.js
   precipitation bars        role="img" asserted alongside the existing aria-label
 ```
 
-The sparkline and precipitation bars already carried `role="img"` and descriptive `aria-label`s from #8; this PR verifies them end-to-end and tightens the Day Detail typography (sunrise/sunset labels now use the same uppercase, letter-spaced style as the rest of the app).
+The sparkline and precipitation bars already carried `role="img"` and descriptive `aria-label`s from #8; this PR verifies them end-to-end and tightens the Day Detail typography (sunrise/sunset labels now use the same uppercase, letter-spaced style as the rest of the app). Forecast rows gain horizontal padding so the date, icon, and temperatures no longer sit flush against the card edge.
 
 ## Evidence
 
