@@ -1,61 +1,66 @@
 ## Summary
 
-Tailwind CLI build step producing one purged CSS file, plus a polished design across the hero, the ten forecast rows, the cache banner, and the error card. No browser CDN.
+One cached upstream fetch now asks for hourly temperature, hourly precipitation probability, and daily sunrise/sunset alongside the existing parameters — no second call. The **Selected Day** hero gains a **Day Detail** below the icon/high-low: an hourly temperature sparkline, precipitation-probability bars on the same hour axis, and sunrise/sunset times.
 
 ```text
-package.json
-├── build:css   tailwindcss -i ./src/tailwind.css -o ./public/styles.css --minify
-├── css:watch   same, --watch
-└── start       node src/server.js
-
-src/tailwind.css        # @import "tailwindcss", @theme brand palette,
-                        # @utility component classes (hero, forecast-row,
-                        # cache-banner, error-card, …)
-public/styles.css       # compiled output, served as /styles.css
+src/config.js        buildOpenMeteoUrl: +hourly=temperature_2m,precipitation_probability
+                    +daily sunrise,sunset            (one fetch, unchanged cache/expiry/dedupe)
+src/open-meteo.js    normalize(): group hourly arrays by local date,
+                    °C→°F once, formatLocalTime() → "7:05 AM" / "4:52 PM"
+src/charts.js        temperatureSparkline()  SVG polyline + circles, hour labels,
+                    role="img" + aria-label "Hourly temperatures for <date>: min°F to max°F"
+                    precipitationBars()      SVG rects sharing the same hour axis
+views/index.ejs      Day Detail section below the Selected Day hero
+src/tailwind.css     day-detail, hourly-chart, day-detail-sun utilities
 ```
-
-The semantic class names used by the views (and asserted by the tests — `cache-banner`, `error-card`) are Tailwind `@utility` definitions, so the compiled file stays purged: only classes referenced by `views/*.ejs` (via `@source "../views"`) are emitted.
 
 ```diff
- views/index.ejs
--<main class="page">
-+<body class="min-h-screen bg-gradient-to-b from-sky-50 via-white to-slate-100 text-slate-ink antialiased">
-+  <main class="page-container py-8">
-   <section class="hero shadow-lg shadow-sky-900/10" aria-label="Current Conditions">
+ src/config.js
+   daily: "…,precipitation_probability_max",
++  hourly: "temperature_2m,precipitation_probability",
++  daily: "…,sunrise,sunset",
 ```
+
+Out of scope (agreed in design): hourly icons, `is_day` shading, apparent temperature, wind, UV index.
 
 ## Evidence
 
-**Before:** `public/styles.css` was a 962-byte hand-written baseline ("Minimal baseline styling; polished Tailwind design is a later issue").
+**Before:** `?day=` showed only the icon, high/low, and date.
 
-**After:** `npm run build:css` compiles to a single 12 KB purged file (minified), served as a static asset:
+**After:** rendered HTML for the Selected Day (transport stubbed) carries the charts and sun times:
 
-```text
-Done in 164ms
-$ head -c 60 public/styles.css
-/*! tailwindcss v4.3.5 | MIT License | https://tailwindcss.com */
-@layer properties{@supports (...
+```html
+<svg class="hourly-chart" viewBox="0 0 600 84" role="img"
+     aria-label="Hourly temperatures for 2026-12-18: 50°F to 57°F">…</svg>
+<svg class="hourly-chart" viewBox="0 0 600 30" role="img"
+     aria-label="Hourly precipitation probability for 2026-12-18">…<rect …/>…</svg>
+<dt>Sunrise</dt><dd>7:05 AM</dd>
+<dt>Sunset</dt><dd>4:52 PM</dd>
 ```
 
-All seven HTTP-seam tests still pass:
+All 15 HTTP-seam tests pass, including five new Day Detail checks:
 
 ```text
-✔ renders current conditions and a ten-day forecast
-✔ serves bundled icons as static files
-✔ cache expiry is absolute: fresh cache avoids upstream, expired cache refetches
-✔ single-flight: concurrent requests trigger exactly one upstream fetch
-✔ upstream failure after cache expiry serves stale data with a cached-from banner
-✔ fresh data is served without a cached-from banner
-✔ upstream failure with no cached data renders an error card
-7 pass, 0 fail
+✔ Day Detail: the single upstream fetch asks for hourly temps, hourly precipitation and sunrise/sunset
+✔ Day Detail: hourly temperature sparkline with hour labels and a temperature-range aria-label
+✔ Day Detail: hourly precipitation probability renders as bars sharing the hour axis
+✔ Day Detail: sunrise and sunset render in 12-hour AM/PM format
+✔ Day Detail: hourly temperature °C values are converted to °F at the client boundary
+ℹ tests 15  pass 15  fail 0
 ```
 
-The app is running at `http://localhost:5090` with the finished design.
+Live check against Open-Meteo (real upstream, one cached fetch):
+
+```text
+aria-label="Hourly temperatures for 2026-12-17: 45°F to 66°F"
+<dt>Sunrise</dt><dd>7:05 AM</dd>
+<dt>Sunset</dt><dd>4:52 PM</dd>
+```
 
 ## Merge Danger
 
 **Door:** two-way
 
-Reverting restores the baseline `public/styles.css` and the plain views; nothing destructive or stateful is involved.
+The upstream request gains parameters and the view gains a section, but the cache shape, 4-hour absolute expiry, single-flight dedupe, and stale-serve behaviour are unchanged. Rolling back reverts the branch cleanly.
 
-**Blast Radius:** visual only — no change to cache, fetch, or rendering behavior. The compiled CSS grows the served stylesheet from ~1 KB to ~12 KB (minified, gzips to ~3 KB).
+**Blast Radius:** one upstream call and the Selected Day hero.
