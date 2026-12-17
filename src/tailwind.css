@@ -29,6 +29,7 @@
   border-radius: 1rem;
   background-color: var(--color-sky-hero);
   padding: 1.5rem;
+  margin-bottom: 10px;
 }
 
 @utility hero-temp {
