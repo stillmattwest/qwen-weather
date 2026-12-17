@@ -36,6 +36,18 @@
   font-size: 3rem;
   font-weight: 800;
   color: var(--color-sky-deep);
+  line-height: 1.1;
+}
+
+@utility hero-temps {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+}
+
+@utility hero-temp-low {
+  font-size: 1.5rem;
+  color: #64748b;
 }
 
 @utility hero-conditions {
@@ -51,6 +63,18 @@
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: var(--color-sky-deep);
+}
+
+@utility current-link {
+  margin-left: auto;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-sky-deep);
+  text-decoration: underline;
+
+  &:hover {
+    color: var(--color-slate-ink);
+  }
 }
 
 @utility forecast {
@@ -74,15 +98,32 @@
 }
 
 @utility forecast-row {
+  border-bottom: 1px solid #e2e8f0;
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+@utility forecast-link {
   display: grid;
   grid-template-columns: 6.5rem 3.5rem 3rem 3rem 3.5rem;
   align-items: center;
   gap: 0.5rem;
   padding: 0.75rem 0;
-  border-bottom: 1px solid #e2e8f0;
+  text-decoration: none;
+  color: inherit;
 
-  &:last-child {
-    border-bottom: none;
+  &:hover {
+    background-color: var(--color-sky-hero);
+  }
+
+  &.selected {
+    background-color: var(--color-sky-hero);
+
+    .day-date {
+      font-weight: 800;
+    }
   }
 }
 

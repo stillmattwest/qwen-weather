@@ -167,3 +167,66 @@ test("upstream failure with no cached data renders an error card", async () => {
     server.close();
   }
 });
+
+test("?day= selects a Forecast row and swaps the hero to that day", async () => {
+  const { calls, transport } = stubTransport(samplePayload());
+  const { base, server } = await startApp({ transport });
+  try {
+    const res = await fetch(`${base}/?day=2026-12-18`);
+    const html = await res.text();
+    assert.equal(res.status, 200);
+    // Hero shows the selected day's icon, High/Low °F and date label
+    // instead of Current Conditions. Day 3 of the sample: max 20°C=68°F,
+    // min 5°C=41°F, weather_code 2.
+    assert.match(html, /aria-label="Selected Day"/);
+    assert.match(html, /src="\/icons\/partly-cloudy\.svg"/);
+    assert.match(html, /68&deg;F/);
+    assert.match(html, /41&deg;F/);
+    assert.match(html, /2026-12-18<\/span>/);
+    // The selected row carries aria-current="true" and the selected class.
+    assert.match(html, /class="forecast-link selected" href="\/\?day=2026-12-18" aria-current="true"/);
+    // A "Current Conditions" link clears the selection.
+    assert.match(html, /<a class="current-link" href="\/">Current Conditions<\/a>/);
+    // Still exactly one upstream call.
+    assert.equal(calls.length, 1);
+  } finally {
+    server.close();
+  }
+});
+
+test("an invalid or out-of-range ?day= silently falls back to the default hero", async () => {
+  const { transport } = stubTransport(samplePayload());
+  const { base, server } = await startApp({ transport });
+  try {
+    for (const day of ["2026-13-99", "2027-01-01", "not-a-date", ""]) {
+      const res = await fetch(`${base}/?day=${encodeURIComponent(day)}`);
+      const html = await res.text();
+      assert.equal(res.status, 200, `?day=${day} should still render`);
+      assert.match(html, /aria-label="Current Conditions"/);
+      assert.doesNotMatch(html, /aria-label="Selected Day"/);
+      assert.doesNotMatch(html, /aria-current="true"/);
+      assert.doesNotMatch(html, /class="current-link"/);
+    }
+  } finally {
+    server.close();
+  }
+});
+
+test("no ?day= shows the default hero and every row links to select a day", async () => {
+  const { transport } = stubTransport(samplePayload());
+  const { base, server } = await startApp({ transport });
+  try {
+    const res = await fetch(`${base}/`);
+    const html = await res.text();
+    assert.equal(res.status, 200);
+    assert.match(html, /aria-label="Current Conditions"/);
+    assert.doesNotMatch(html, /aria-label="Selected Day"/);
+    // Every Forecast row is a link that selects that day via ?day=.
+    for (const d of ["2026-12-16", "2026-12-17", "2026-12-25"]) {
+      assert.match(html, new RegExp(`href="/?\\?day=${d}"`));
+    }
+    assert.doesNotMatch(html, /aria-current="true"/);
+  } finally {
+    server.close();
+  }
+});
