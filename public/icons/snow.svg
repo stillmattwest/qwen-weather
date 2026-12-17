@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="Snow">
+  <title>Snow</title>
+  <path d="M12 26a10 10 0 0 1 19-3.5A9 9 0 0 1 42 27a8 8 0 0 1-8 8H18a8 8 0 0 1-6-9z" fill="#cbd5e1" stroke="#94a3b8" stroke-width="1.5"/>
+  <g fill="#93c5fd">
+    <circle cx="16" cy="41" r="2.5"/>
+    <circle cx="25" cy="44" r="2.5"/>
+    <circle cx="34" cy="41" r="2.5"/>
+  </g>
+</svg>

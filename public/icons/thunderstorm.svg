@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="Thunderstorm">
+  <title>Thunderstorm</title>
+  <path d="M12 26a10 10 0 0 1 19-3.5A9 9 0 0 1 42 27a8 8 0 0 1-8 8H18a8 8 0 0 1-6-9z" fill="#cbd5e1" stroke="#94a3b8" stroke-width="1.5"/>
+  <polygon points="26,36 20,46 25,46 22,54 30,42 25,42" fill="#f59e0b" transform="translate(0,-2) scale(0.9)"/>
+</svg>

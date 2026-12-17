@@ -1,0 +1,66 @@
+import express from "express";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { HOST, PORT } from "./config.js";
+import { createOpenMeteoClient } from "./open-meteo.js";
+import { createWeatherCache } from "./cache.js";
+import { iconUrl, describeCondition } from "./conditions.js";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+
+export function createApp({ transport, now } = {}) {
+  const client = createOpenMeteoClient({ transport });
+  const cache = createWeatherCache({ load: () => client.load(), now });
+
+  const app = express();
+  app.set("view engine", "ejs");
+  app.set("views", path.join(__dirname, "..", "views"));
+  app.use(express.static(path.join(__dirname, "..", "public")));
+
+  app.get("/", async (_req, res) => {
+    const result = await cache.getData();
+    if (result.error && !result.data) {
+      return res.status(503).render("error", { layout: false });
+    }
+    res.render("index", {
+      locationName: "Atascadero, CA",
+      current: result.data?.current ?? null,
+      days: result.data?.days ?? [],
+      fetchedAtLabel: formatFetchedAt(result.data ? result.fetchedAt : null),
+      iconUrl,
+      describeCondition,
+    });
+  });
+
+  return app;
+}
+
+export function startServer(options) {
+  const app = createApp(options);
+  const server = app.listen(PORT, HOST);
+  server.on("listening", () => {
+    console.log(`Local Weather listening on http://${HOST}:${PORT}`);
+  });
+  return server;
+}
+
+function formatFetchedAt(timestamp) {
+  if (timestamp === null || timestamp === undefined) return null;
+  const d = new Date(timestamp);
+  const time = d.toLocaleTimeString("en-US", {
+    timeZone: "America/Los_Angeles",
+    hour: "numeric",
+    minute: "2-digit",
+  });
+  const date = d.toLocaleDateString("en-US", {
+    timeZone: "America/Los_Angeles",
+    month: "short",
+    day: "numeric",
+  });
+  return `${date}, ${time}`;
+}
+
+// Only start when run directly (tests import createApp).
+if (process.argv[1] && import.meta.url === `file://${process.argv[1]}`) {
+  startServer();
+}
