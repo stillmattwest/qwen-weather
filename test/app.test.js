@@ -19,7 +19,19 @@ const samplePayload = (overrides = {}) => ({
     temperature_2m_max: [22, 21, 20, 18, 15, 14, 12, 12, 10, 9],
     temperature_2m_min: [7, 6, 5, 4, 3, 2, 1, 1, 0, -2],
     precipitation_probability_max: [0, 10, 20, 30, 40, 50, 60, 70, 80, 90],
+    sunrise: Array.from({ length: 10 }, (_, i) => `2026-12-${String(16 + i).padStart(2, "0")}T07:05`),
+    sunset: Array.from({ length: 10 }, (_, i) => `2026-12-${String(16 + i).padStart(2, "0")}T16:52`),
     ...overrides,
+  },
+  hourly: {
+    // 24 hourly points per forecast day: temps 10-14°C (50-57°F), precip 0-90%.
+    time: Array.from({ length: 240 }, (_, i) => {
+      const day = String(16 + Math.floor(i / 24)).padStart(2, "0");
+      const hour = String(i % 24).padStart(2, "0");
+      return `2026-12-${day}T${hour}:00`;
+    }),
+    temperature_2m: Array.from({ length: 240 }, (_, i) => 10 + (i % 5)),
+    precipitation_probability: Array.from({ length: 240 }, (_, i) => (i % 10) * 10),
   },
 });
 
@@ -189,6 +201,118 @@ test("?day= selects a Forecast row and swaps the hero to that day", async () => 
     assert.match(html, /<a class="current-link" href="\/">Current Conditions<\/a>/);
     // Still exactly one upstream call.
     assert.equal(calls.length, 1);
+  } finally {
+    server.close();
+  }
+});
+
+test("Day Detail: the single upstream fetch asks for hourly temps, hourly precipitation and sunrise/sunset", async () => {
+  const { calls, transport } = stubTransport(samplePayload());
+  const { base, server } = await startApp({ transport });
+  try {
+    await fetch(`${base}/?day=2026-12-18`);
+    assert.equal(calls.length, 1, "exactly one upstream call");
+    const url = new URL(calls[0]);
+    const daily = url.searchParams.get("daily");
+    assert.match(daily, /sunrise/);
+    assert.match(daily, /sunset/);
+    const hourly = url.searchParams.get("hourly");
+    assert.match(hourly, /temperature_2m/);
+    assert.match(hourly, /precipitation_probability/);
+  } finally {
+    server.close();
+  }
+});
+
+test("Day Detail: hourly temperature sparkline with hour labels and a temperature-range aria-label", async () => {
+  const { transport } = stubTransport(samplePayload());
+  const { base, server } = await startApp({ transport });
+  try {
+    const res = await fetch(`${base}/?day=2026-12-18`);
+    const html = await res.text();
+    assert.equal(res.status, 200);
+    assert.match(html, /aria-label="Day Detail"/);
+    // SVG sparkline carrying role="img" and an aria-label describing the range.
+    assert.match(html, /<svg[^>]*role="img"[^>]*aria-label="Hourly temperatures for 2026-12-18: \d+°F to \d+°F"/);
+    // Hour labels every 3 hours across all 24 hours.
+    for (const label of ["12 AM", "3 AM", "6 AM", "9 AM", "12 PM", "3 PM", "6 PM", "9 PM"]) {
+      assert.match(html, new RegExp(label));
+    }
+  } finally {
+    server.close();
+  }
+});
+
+test("Day Detail: hovering a temperature point shows a tooltip with the actual temperature", async () => {
+  const { transport } = stubTransport(samplePayload());
+  const { base, server } = await startApp({ transport });
+  try {
+    const res = await fetch(`${base}/?day=2026-12-18`);
+    const html = await res.text();
+    // Every point carries a CSS-revealed tooltip label, e.g. 50°F.
+    // The sample's hourly temps for 2026-12-18 cycle 10..14°C → 50..57°F.
+    assert.match(html, /<text class="hour-tip"[^>]*>50°F<\/text>/);
+    assert.match(html, /<text class="hour-tip"[^>]*>57°F<\/text>/);
+    // The chart is labeled "Temperature" within the SVG itself.
+    assert.match(html, /<text class="chart-title"[^>]*>Temperature<\/text>/);
+    // The tooltip is revealed instantly via CSS :hover — not the browser's
+    // delayed native <title> tooltip.
+    assert.doesNotMatch(html, /<circle[^>]*><title>/);
+    assert.match(html, /hour-tip/);
+    // The graph is shifted down so the tooltip above the hottest point is
+    // not cut off by the top of the chart.
+    const tip = html.match(/<text class="hour-tip" x="[\d.]+" y="([\d.]+)"[^>]*>57°F<\/text>/);
+    assert.ok(tip, "hottest point should have a tooltip");
+    assert.ok(Number(tip[1]) > 0, `tooltip above the hottest point must fit inside the chart (y=${tip[1]})`);
+  } finally {
+    server.close();
+  }
+});
+
+test("Day Detail: hourly precipitation probability renders as bars sharing the hour axis", async () => {
+  const { transport } = stubTransport(samplePayload());
+  const { base, server } = await startApp({ transport });
+  try {
+    const res = await fetch(`${base}/?day=2026-12-18`);
+    const html = await res.text();
+    // Bars under the temperature chart, same width/hour axis.
+    assert.match(html, /<svg[^>]*aria-label="Hourly precipitation probability for 2026-12-18"[^>]*>[\s\S]*<rect/);
+    const rectCount = (html.match(/<rect/g) || []).length;
+    assert.ok(rectCount >= 24, `expected precipitation bars, found ${rectCount}`);
+    // The chart is labeled "Precipitation" within the SVG itself.
+    assert.match(html, /<text class="chart-title"[^>]*>Precipitation<\/text>/);
+    // Each bar carries a tooltip of just "xx%", revealed on hover.
+    assert.match(html, /<text class="hour-tip"[^>]*>90%<\/text>/);
+    assert.match(html, /<text class="hour-tip"[^>]*>0%<\/text>/);
+    assert.doesNotMatch(html, /precip\. chance:/);
+  } finally {
+    server.close();
+  }
+});
+
+test("Day Detail: sunrise and sunset render in 12-hour AM/PM format", async () => {
+  const { transport } = stubTransport(samplePayload());
+  const { base, server } = await startApp({ transport });
+  try {
+    const res = await fetch(`${base}/?day=2026-12-18`);
+    const html = await res.text();
+    assert.match(html, /<dt>Sunrise<\/dt><dd>7:05 AM<\/dd>/);
+    assert.match(html, /<dt>Sunset<\/dt><dd>4:52 PM<\/dd>/);
+  } finally {
+    server.close();
+  }
+});
+
+test("Day Detail: hourly temperature °C values are converted to °F at the client boundary", async () => {
+  // 10°C -> 50°F, 14°C -> 57°F. The sample's hourly temps cycle 10..14°C.
+  const { transport } = stubTransport(samplePayload());
+  const { base, server } = await startApp({ transport });
+  try {
+    const res = await fetch(`${base}/?day=2026-12-18`);
+    const html = await res.text();
+    // The rendered range label reflects °F, not raw °C (10..14).
+    assert.match(html, /aria-label="Hourly temperatures for 2026-12-18: 50°F to 57°F"/);
+    assert.doesNotMatch(html, /: 10°C to 14°C/);
   } finally {
     server.close();
   }

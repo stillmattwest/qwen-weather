@@ -162,6 +162,71 @@
   text-align: center;
 }
 
+/* Day Detail: hourly charts and sunrise/sunset for the Selected Day. */
+@utility day-detail {
+  border-radius: 1rem;
+  background-color: #ffffff;
+  padding: 1.5rem;
+  margin-bottom: 1rem;
+}
+
+@utility day-detail-charts {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+@utility hourly-chart {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Hover feedback for the temperature sparkline's points. The tooltip is a
+ * CSS-driven <text> label revealed instantly on hover — native SVG <title>
+ * tooltips are delayed by the browser (~1s), which feels sluggish. */
+.hour-point {
+  cursor: pointer;
+}
+
+.hour-tip {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.hour-point:hover .hour-tip {
+  opacity: 1;
+}
+
+.hour-point:hover .hour-dot {
+  stroke: var(--color-slate-ink);
+  stroke-width: 4;
+}
+
+@utility day-detail-sun {
+  display: flex;
+  gap: 1.5rem;
+  margin: 1rem 0 0;
+
+  & > div {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+  }
+
+  dt {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-slate-ink);
+  }
+
+  dd {
+    margin: 0;
+    font-size: 0.875rem;
+    color: var(--color-sky-deep);
+  }
+}
+
 @utility error-card {
   border-radius: 1rem;
   background-color: var(--color-rose-card);

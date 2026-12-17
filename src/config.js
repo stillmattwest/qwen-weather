@@ -16,7 +16,8 @@ export function buildOpenMeteoUrl({ latitude, longitude }) {
     longitude: String(longitude),
     current: "temperature_2m,weather_code",
     daily:
-      "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max",
+      "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset",
+    hourly: "temperature_2m,precipitation_probability",
     forecast_days: "10",
     timezone: "America/Los_Angeles",
   });
