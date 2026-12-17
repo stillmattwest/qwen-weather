@@ -17,15 +17,21 @@ export function createApp({ transport, now } = {}) {
   app.set("views", path.join(__dirname, "..", "views"));
   app.use(express.static(path.join(__dirname, "..", "public")));
 
-  app.get("/", async (_req, res) => {
+  app.get("/", async (req, res) => {
     const result = await cache.getData();
     if (result.error && !result.data) {
       return res.status(503).render("error", { layout: false });
     }
+    const days = result.data?.days ?? [];
+    // ?day= selects a Forecast row; an invalid or out-of-range value silently
+    // falls back to the default hero (no day selected).
+    const selectedDay =
+      days.find((day) => day.date === req.query.day) ?? null;
     res.render("index", {
       locationName: "Atascadero, CA",
       current: result.data?.current ?? null,
-      days: result.data?.days ?? [],
+      days,
+      selectedDay,
       fetchedAtLabel: formatFetchedAt(result.data ? result.fetchedAt : null),
       cachedFromLabel:
         result.status === "stale" && result.data

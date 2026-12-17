@@ -10,7 +10,19 @@
   <main class="page-container py-8">
     <h1 class="mb-6 text-2xl font-bold tracking-tight"><%= locationName %></h1>
 
-    <% if (current) { %>
+    <% if (selectedDay) { %>
+    <section class="hero shadow-lg shadow-sky-900/10" aria-label="Selected Day">
+      <div class="hero-temps">
+        <div class="hero-temp"><%= selectedDay.maxF %>&deg;F</div>
+        <div class="hero-temp hero-temp-low"><%= selectedDay.minF %>&deg;F</div>
+      </div>
+      <div class="hero-conditions">
+        <img class="icon" src="<%= iconUrl(selectedDay.weatherCode) %>" alt="<%= describeCondition(selectedDay.weatherCode) %> for <%= selectedDay.date %>" width="64" height="64" />
+        <span class="conditions-label"><%= selectedDay.date %></span>
+      </div>
+      <a class="current-link" href="/">Current Conditions</a>
+    </section>
+    <% } else if (current) { %>
     <section class="hero shadow-lg shadow-sky-900/10" aria-label="Current Conditions">
       <div class="hero-temp"><%= current.temperatureF %>&deg;F</div>
       <div class="hero-conditions">
@@ -29,13 +41,15 @@
     <section class="forecast shadow-sm" aria-label="Forecast">
       <h2 class="forecast-title">Forecast</h2>
       <ul class="forecast-rows">
-        <% days.forEach((day) => { %>
+        <% days.forEach((day) => { const isSelected = selectedDay && selectedDay.date === day.date; %>
         <li class="forecast-row" id="day-<%= day.date %>">
-          <span class="day-date"><%= day.date %></span>
-          <img class="icon" src="<%= iconUrl(day.weatherCode) %>" alt="<%= describeCondition(day.weatherCode) %> for <%= day.date %>" width="40" height="40" />
-          <span class="day-high"><%= day.maxF %>&deg;F</span>
-          <span class="day-low"><%= day.minF %>&deg;F</span>
-          <span class="day-precip"><%= day.precipitationProbability %>%</span>
+          <a class="forecast-link<%= isSelected ? ' selected' : '' %>" href="/?day=<%= day.date %>"<%- isSelected ? ' aria-current="true"' : '' %>>
+            <span class="day-date"><%= day.date %></span>
+            <img class="icon" src="<%= iconUrl(day.weatherCode) %>" alt="<%= describeCondition(day.weatherCode) %> for <%= day.date %>" width="40" height="40" />
+            <span class="day-high"><%= day.maxF %>&deg;F</span>
+            <span class="day-low"><%= day.minF %>&deg;F</span>
+            <span class="day-precip"><%= day.precipitationProbability %>%</span>
+          </a>
         </li>
         <% }) %>
       </ul>
