@@ -275,8 +275,9 @@ test("Day Detail: hourly precipitation probability renders as bars sharing the h
   try {
     const res = await fetch(`${base}/?day=2026-12-18`);
     const html = await res.text();
-    // Bars under the temperature chart, same width/hour axis.
-    assert.match(html, /<svg[^>]*aria-label="Hourly precipitation probability for 2026-12-18"[^>]*>[\s\S]*<rect/);
+    // Bars under the temperature chart, same width/hour axis, exposed as an
+    // image with a descriptive label.
+    assert.match(html, /<svg[^>]*role="img"[^>]*aria-label="Hourly precipitation probability for 2026-12-18"[^>]*>[\s\S]*<rect/);
     const rectCount = (html.match(/<rect/g) || []).length;
     assert.ok(rectCount >= 24, `expected precipitation bars, found ${rectCount}`);
     // The chart is labeled "Precipitation" within the SVG itself.
@@ -313,6 +314,24 @@ test("Day Detail: hourly temperature °C values are converted to °F at the clie
     // The rendered range label reflects °F, not raw °C (10..14).
     assert.match(html, /aria-label="Hourly temperatures for 2026-12-18: 50°F to 57°F"/);
     assert.doesNotMatch(html, /: 10°C to 14°C/);
+  } finally {
+    server.close();
+  }
+});
+
+test("the selected Forecast row's highlight is perceivable without color alone", async () => {
+  const { transport } = stubTransport(samplePayload());
+  const { base, server } = await startApp({ transport });
+  try {
+    const css = await fetch(`${base}/styles.css`).then((r) => r.text());
+    // The selected tint is backed by a solid outline, not just a background
+    // tint: the highlight survives grayscale/color-blind rendering.
+    const selectedRule = css.match(/\.selected\{([^}]*)\}/);
+    assert.ok(selectedRule, ".selected rule should exist in the stylesheet");
+    assert.match(selectedRule[1], /background-color:var\(--color-sky-hero\)/);
+    assert.match(selectedRule[1], /outline:2px solid var\(--color-sky-deep\)/);
+    // The bold date reinforces the selection with weight, not color.
+    assert.match(css, /\.selected \.day-date\{font-weight:800\}/);
   } finally {
     server.close();
   }

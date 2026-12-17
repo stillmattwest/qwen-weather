@@ -120,6 +120,11 @@
 
   &.selected {
     background-color: var(--color-sky-hero);
+    /* Selection must be perceivable without color: an outline (not just the
+     * tint) plus the bold date below carry the signal on their own. The
+     * radius keeps the outline in the app's rounded design language. */
+    border-radius: 0.75rem;
+    outline: 2px solid var(--color-sky-deep);
 
     .day-date {
       font-weight: 800;
@@ -173,7 +178,7 @@
 @utility day-detail-charts {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: 0.5rem;
 }
 
 @utility hourly-chart {
@@ -215,15 +220,18 @@
   }
 
   dt {
-    font-size: 0.875rem;
+    font-size: 0.75rem;
     font-weight: 600;
-    color: var(--color-slate-ink);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--color-sky-deep);
   }
 
   dd {
     margin: 0;
     font-size: 0.875rem;
-    color: var(--color-sky-deep);
+    font-weight: 600;
+    color: var(--color-slate-ink);
   }
 }
 
